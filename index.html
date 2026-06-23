@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rehab Journal">
+<title>Journal Rehab</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0f1117;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;min-height:100vh;padding-bottom:80px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.header{background:linear-gradient(135deg,#1e3a5f 0%,#0f2027 100%);padding:52px 16px 16px;border-bottom:1px solid #1e293b}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.app-title{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#38bdf8}
+.date-badge{font-size:11px;color:#64748b;background:#1e293b;padding:4px 10px;border-radius:20px}
+.nav{display:flex;gap:6px}
+.nav-btn{flex:1;padding:9px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;background:#1e293b;color:#64748b;font-family:inherit}
+.nav-btn.active{background:#38bdf8;color:#0f1117}
+.content{padding:16px}
+.section{background:#1a1f2e;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #1e293b}
+.section-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#38bdf8;margin-bottom:14px}
+.date-nav{display:flex;align-items:center;gap:10px}
+.date-input{flex:1;background:#0f1117;border:1px solid #1e293b;border-radius:10px;color:#e2e8f0;padding:10px 12px;font-size:15px;font-family:inherit}
+.date-btn{background:#1e293b;border:none;border-radius:10px;color:#94a3b8;padding:10px 14px;font-size:16px;cursor:pointer}
+.session-card{background:#0f1117;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #1e293b}
+.session-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:#1e293b;border:1px solid #1e293b;border-radius:20px;color:#64748b;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.pill.active{background:#0c4a6e;border-color:#38bdf8;color:#38bdf8}
+.pill-sm{padding:4px 9px;font-size:11px}
+.remove-btn{background:none;border:none;color:#475569;font-size:18px;cursor:pointer;padding:2px 8px;line-height:1}
+.fields{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px}
+.fgroup{display:flex;flex-direction:column;flex:1}
+.fgroup label{font-size:11px;color:#64748b;margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.vol-row{display:flex;gap:8px}
+.inp-sm{width:70px;background:#1e293b;border:1px solid #243040;border-radius:8px;color:#e2e8f0;padding:8px;font-size:14px;font-family:inherit}
+.inp-full{width:100%;background:#1e293b;border:1px solid #243040;border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:16px;font-weight:700;text-align:center;font-family:inherit}
+.inp-hr{color:#f43f5e}.inp-elev{color:#a78bfa}.inp-watts{color:#f59e0b}
+.inp-sel{flex:1;background:#1e293b;border:1px solid #243040;border-radius:8px;color:#e2e8f0;padding:8px 6px;font-size:12px;font-family:inherit}
+.add-btn{width:100%;background:none;border:1.5px dashed #1e3a5f;border-radius:12px;color:#38bdf8;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:4px}
+.stepper{display:flex;align-items:center;background:#1e293b;border-radius:8px;overflow:hidden;width:fit-content}
+.step-btn{background:#243040;border:none;color:#38bdf8;width:36px;height:36px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.step-val{min-width:40px;text-align:center;font-size:16px;font-weight:700;color:#e2e8f0}
+.ex-row{background:#1a1f2e;border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid #1e293b}
+.ex-header{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.ex-name{flex:1;background:#0f1117;border:1px solid #1e293b;border-radius:8px;color:#e2e8f0;padding:8px 10px;font-size:13px;font-family:inherit;font-weight:600}
+.ex-name::placeholder{color:#475569}
+.ex-body{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ex-fg{display:flex;flex-direction:column;align-items:center;gap:5px}
+.ex-lbl{font-size:10px;color:#475569;text-transform:uppercase;font-weight:600}
+.ex-inp{width:62px;background:#1e293b;border:1px solid #243040;border-radius:8px;color:#e2e8f0;padding:6px 8px;font-size:15px;font-family:inherit;text-align:center}
+.tonnage{display:flex;flex-direction:column;align-items:center;background:#0c2d48;border:1px solid #0369a1;border-radius:8px;padding:6px 10px;margin-left:auto}
+.tonnage-val{font-size:14px;font-weight:800;color:#38bdf8}
+.tonnage-lbl{font-size:9px;color:#64748b;text-transform:uppercase}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:4px 0}
+.toggle-row+.toggle-row{margin-top:12px;padding-top:12px;border-top:1px solid #1e293b}
+.toggle-lbl{font-size:15px;color:#94a3b8}
+.toggle{width:50px;height:28px;border-radius:14px;background:#1e293b;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:#22c55e}
+.toggle.on-gold{background:#d97706}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:white;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle.on .toggle-thumb,.toggle.on-gold .toggle-thumb{transform:translateX(22px)}
+.pain-row{margin-bottom:16px}
+.pain-row:last-child{margin-bottom:0}
+.pain-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pain-zone{font-size:14px;color:#94a3b8;font-weight:500}
+.pain-badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;color:white}
+.pain-slider{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;outline:none;margin-bottom:4px}
+.pain-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:white;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.slider-labs{display:flex;justify-content:space-between;font-size:10px;color:#475569}
+.sleep-row{display:flex;gap:10px}
+.sleep-field{flex:1}
+.sleep-field label{display:block;font-size:11px;color:#64748b;margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.sleep-time{display:flex;gap:6px;align-items:center}
+.sleep-inp{flex:1;background:#0f1117;border:1px solid #1e293b;border-radius:10px;color:#e2e8f0;padding:10px 6px;font-size:22px;font-weight:700;text-align:center;font-family:inherit}
+.sleep-sep{font-size:20px;font-weight:700;color:#64748b}
+.sleep-sub{display:flex;gap:6px;margin-top:4px}
+.sleep-sub-lbl{flex:1;text-align:center;font-size:10px;color:#475569}
+.emoji-row{display:flex;gap:5px}
+.emoji-btn{flex:1;background:#0f1117;border:1.5px solid #1e293b;border-radius:10px;padding:7px 2px;font-size:16px;cursor:pointer;text-align:center;font-family:inherit}
+.emoji-btn.on{border-color:#38bdf8;background:#0c2d48}
+.notes{width:100%;background:#0f1117;border:1px solid #1e293b;border-radius:10px;color:#e2e8f0;padding:12px;font-size:14px;font-family:inherit;resize:none;min-height:90px;line-height:1.5}
+.save-btn{width:100%;background:linear-gradient(135deg,#0ea5e9,#0284c7);border:none;border-radius:14px;color:white;padding:16px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px}
+.save-btn.ok{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.save-hint{text-align:center;font-size:11px;color:#334155;margin-top:8px}
+.hist-empty{text-align:center;color:#475569;padding:40px 20px;font-size:14px}
+.hist-card{background:#1a1f2e;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #1e293b;cursor:pointer}
+.hist-date{font-size:13px;font-weight:700;color:#38bdf8;margin-bottom:10px}
+.hist-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tag{background:#0f1117;border-radius:8px;padding:4px 10px;font-size:12px;color:#94a3b8}
+.tag.r-yes{background:#14532d;color:#4ade80;font-weight:600}
+.tag.r-no{background:#1e293b;color:#475569;font-weight:600}
+.pain-minis{display:flex;gap:8px;margin-top:8px}
+.pain-mini{flex:1;background:#0f1117;border-radius:8px;padding:6px;text-align:center}
+.pm-lbl{font-size:10px;color:#475569;margin-bottom:2px}
+.pm-val{font-size:14px;font-weight:700}
+.c0{color:#22c55e}.c1{color:#f59e0b}.c2{color:#ef4444}.c3{color:#7f1d1d}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:#1a1f2e;border-radius:12px;padding:14px;border:1px solid #1e293b;text-align:center}
+.stat-val{font-size:26px;font-weight:800;color:#38bdf8;line-height:1;margin-bottom:4px}
+.stat-lbl{font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:.08em}
+.stabs{display:flex;gap:6px;margin-bottom:14px}
+.stab{flex:1;padding:8px 4px;border:none;border-radius:10px;font-size:10px;font-weight:700;cursor:pointer;background:#1e293b;color:#64748b;font-family:inherit;text-transform:uppercase}
+.stab.active{background:#0c4a6e;color:#38bdf8;border:1px solid #38bdf8}
+.chart-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chart-date{font-size:10px;color:#64748b;width:48px;flex-shrink:0;text-align:right}
+.chart-wrap{flex:1;background:#1e293b;border-radius:4px;height:24px;position:relative;overflow:hidden}
+.chart-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;min-width:2px;transition:width .3s}
+.chart-lbl{font-size:11px;font-weight:700;color:white;white-space:nowrap}
+.bar-blue{background:linear-gradient(90deg,#0369a1,#38bdf8)}
+.bar-purple{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.bar-green{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.bar-sky{background:linear-gradient(90deg,#0369a1,#38bdf8)}
+.bar-cyan{background:linear-gradient(90deg,#0891b2,#22d3ee)}
+.week-card{background:#1a1f2e;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #1e293b}
+.week-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.week-lbl{font-size:13px;font-weight:700;color:#38bdf8}
+.week-h{font-size:12px;color:#f59e0b;font-weight:700;background:#1c1400;border:1px solid #b45309;border-radius:8px;padding:2px 8px}
+.sport-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sport-row:last-child{margin-bottom:0}
+.sport-icon{font-size:14px;width:20px;flex-shrink:0}
+.sport-wrap{flex:1;background:#0f1117;border-radius:4px;height:20px;position:relative;overflow:hidden}
+.sport-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;min-width:2px}
+.sport-lbl{font-size:11px;font-weight:700;color:white;white-space:nowrap}
+.ex-tabs{display:flex;gap:8px;margin-bottom:14px}
+.ex-tab{flex:1;padding:8px;border:1px solid #1e293b;border-radius:10px;background:#1e293b;color:#64748b;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center}
+.ex-tab.active{background:#0c4a6e;border-color:#38bdf8;color:#38bdf8}
+.ex-list-item{background:#0f1117;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;cursor:pointer;margin-bottom:8px}
+.ex-list-name{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:4px}
+.ex-list-meta{font-size:11px;color:#475569}
+.back-btn{background:#1e293b;border:none;border-radius:8px;color:#94a3b8;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e293b}
+.stat-row:last-child{border-bottom:none}
+.sr-lbl{font-size:13px;color:#94a3b8}
+.sr-val{font-size:14px;font-weight:700;color:#38bdf8}
+.empty{text-align:center;color:#475569;padding:30px 0;font-size:13px}
+.rehab-week-bar{background:#1e293b;border-radius:6px;height:10px;margin-top:5px}
+.rehab-week-fill{height:100%;border-radius:6px;transition:width .3s}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="app-title">Journal Rehab</span>
+    <span class="date-badge" id="todayBadge"></span>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="setView('today')">Aujourd'hui</button>
+    <button class="nav-btn" onclick="setView('history')">Historique</button>
+    <button class="nav-btn" onclick="setView('stats')">Stats</button>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const STORAGE_KEY = 'rehab-journal-v1';
+const SESSION_TYPES = ['Run','Vélo','Natation','Renfo','Muscu','Repos'];
+const INTENSITY = ['EF','Sweet Spot','Seuil','FTP','VMA','Récup'];
+const PAIN_EMOJI = ['😊','🙂','😐','😕','😣'];
+const SLEEP_EMOJI = ['😴💤','😴','🙂','😐','😩'];
+
+let entries = {};
+let currentDate = todayStr();
+let currentView = 'today';
+let statsTab = 'douleur';
+let exType = 'Muscu';
+let selectedEx = null;
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function load() {
+  try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { entries = {}; }
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    return true;
+  } catch { return false; }
+}
+
+function getEntry(date) {
+  if (!entries[date]) entries[date] = { date, sessions: [], rehabDone: false, legsBonus: false, pain: {hanche:0,genou:0,tibia:0}, sleep: {hours:7,minutes:0,quality:2}, notes: '' };
+  return entries[date];
+}
+
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', ['today','history','stats'][i] === v));
+  render();
+}
+
+function toHours(dur, unit) { const v=parseFloat(dur)||0; return unit==='h'?v:v/60; }
+
+function getWeekKey(dateStr) {
+  const d = new Date(dateStr+'T12:00:00');
+  const day = d.getDay()||7; d.setDate(d.getDate()+4-day);
+  const y = new Date(d.getFullYear(),0,1);
+  const w = Math.ceil((((d-y)/86400000)+1)/7);
+  return `${d.getFullYear()}-W${String(w).padStart(2,'0')}`;
+}
+
+function weekLabel(key) {
+  const [year,w] = key.split('-W');
+  const jan4 = new Date(parseInt(year),0,4);
+  const start = new Date(jan4.getTime()+(parseInt(w)-1)*7*86400000);
+  start.setDate(start.getDate()-(start.getDay()||7)+1);
+  return start.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+}
+
+function painColor(v) { return v===0?'#22c55e':v<=3?'#f59e0b':v<=6?'#ef4444':'#7f1d1d'; }
+function painClass(v) { return v===0?'c0':v<=3?'c1':v<=6?'c2':'c3'; }
+
+// ---- RENDER TODAY ----
+function renderToday() {
+  const e = getEntry(currentDate);
+  const d = new Date(currentDate+'T12:00:00');
+  const dateLabel = d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+  let sessionsHTML = e.sessions.map((s,i) => renderSession(s,i)).join('');
+
+  let html = `
+  <div class="section">
+    <div class="date-nav">
+      <button class="date-btn" onclick="changeDate(-1)">‹</button>
+      <input type="date" class="date-input" value="${currentDate}" onchange="currentDate=this.value;render()">
+      <button class="date-btn" onclick="changeDate(1)">›</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Entraînement du jour</div>
+    <div id="sessions">${sessionsHTML}</div>
+    <button class="add-btn" onclick="addSession()">+ Ajouter une séance</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Rééducation</div>
+    <div class="toggle-row" onclick="toggleField('rehabDone')">
+      <span class="toggle-lbl">${e.rehabDone?'✅ Séance rehab faite':'Séance rehab faite ?'}</span>
+      <div class="toggle ${e.rehabDone?'on':''}"><div class="toggle-thumb"></div></div>
+    </div>
+    <div class="toggle-row" onclick="toggleField('legsBonus')">
+      <span class="toggle-lbl" style="color:#f59e0b">${e.legsBonus?'🦵 Jambes bonus faite':'Séance jambes bonus ? (optionnel)'}</span>
+      <div class="toggle ${e.legsBonus?'on-gold':''}"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Douleur — jambe droite</div>
+    ${renderPainSlider('hanche','🦴 Hanche droite',e.pain.hanche)}
+    ${renderPainSlider('genou','🦵 Genou droit',e.pain.genou)}
+    ${renderPainSlider('tibia','🦶 Tibia externe',e.pain.tibia)}
+  </div>
+
+  <div class="section">
+    <div class="section-title">Sommeil</div>
+    <div class="sleep-row">
+      <div class="sleep-field">
+        <label>Durée</label>
+        <div class="sleep-time">
+          <input type="number" class="sleep-inp" min="0" max="14" value="${e.sleep.hours}" onchange="setSleep('hours',+this.value)">
+          <span class="sleep-sep">h</span>
+          <input type="number" class="sleep-inp" min="0" max="59" step="5" value="${e.sleep.minutes}" onchange="setSleep('minutes',+this.value)">
+          <span class="sleep-sep">m</span>
+        </div>
+        <div class="sleep-sub"><span class="sleep-sub-lbl">heures</span><span style="width:22px"></span><span class="sleep-sub-lbl">min</span></div>
+      </div>
+      <div class="sleep-field">
+        <label>Qualité</label>
+        <div class="emoji-row">
+          ${SLEEP_EMOJI.map((em,i)=>`<button class="emoji-btn ${e.sleep.quality===i?'on':''}" onclick="setSleep('quality',${i})">${em}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Notes / Ressenti</div>
+    <textarea class="notes" placeholder="Comment tu te sens aujourd'hui ?" onchange="setNotes(this.value)">${e.notes||''}</textarea>
+  </div>
+
+  <button class="save-btn" id="saveBtn" onclick="handleSave()">💾 Enregistrer la journée</button>
+  <div class="save-hint">Tes données sont sauvegardées localement sur cet appareil</div>
+  `;
+  return html;
+}
+
+function renderPainSlider(zone, label, value) {
+  const color = painColor(value);
+  const grad = `linear-gradient(to right, ${color} ${value*10}%, #1e293b ${value*10}%)`;
+  return `
+  <div class="pain-row">
+    <div class="pain-top">
+      <span class="pain-zone">${label}</span>
+      <span class="pain-badge" style="background:${color}">${value}/10 ${PAIN_EMOJI[Math.min(Math.floor(value/2),4)]}</span>
+    </div>
+    <input type="range" class="pain-slider" min="0" max="10" value="${value}"
+      style="background:${grad}"
+      oninput="setPain('${zone}',+this.value);this.style.background='linear-gradient(to right,${color.replace(/'/g,"\\'")} '+this.value*10+'%, #1e293b '+this.value*10+'%)'"
+      onchange="setPain('${zone}',+this.value)">
+    <div class="slider-labs"><span>Aucune</span><span>Intense</span></div>
+  </div>`;
+}
+
+function renderSession(s, i) {
+  const isCardio = ['Run','Vélo','Natation'].includes(s.type);
+  const isStrength = ['Muscu','Renfo'].includes(s.type);
+  const hasElev = ['Run','Vélo'].includes(s.type);
+
+  const typePills = SESSION_TYPES.map(t=>`<button class="pill pill-sm ${s.type===t?'active':''}" onclick="setSessionType(${i},'${t}')">${t}</button>`).join('');
+
+  let fields = '';
+  if (isCardio) {
+    const intPills = INTENSITY.map(it=>`<button class="pill pill-sm ${s.intensity===it?'active':''}" onclick="setSessionField(${i},'intensity','${it}')">${it}</button>`).join('');
+    fields = `
+    <div class="fields">
+      <div class="row">
+        <div class="fgroup"><label>Volume</label>
+          <div class="vol-row">
+            <input type="number" class="inp-sm" value="${s.volume||''}" placeholder="0" onchange="setSessionField(${i},'volume',this.value)">
+            <select class="inp-sel" onchange="setSessionField(${i},'unit',this.value)">
+              <option ${(s.unit||'km')==='km'?'selected':''}>km</option>
+              <option ${s.unit==='m'?'selected':''} value="m">m (piscine)</option>
+            </select>
+          </div>
+        </div>
+        <div class="fgroup"><label>Durée</label>
+          <div class="vol-row">
+            <input type="number" class="inp-sm" value="${s.duration||''}" placeholder="0" onchange="setSessionField(${i},'duration',this.value)">
+            <select class="inp-sel" onchange="setSessionField(${i},'durationUnit',this.value)">
+              <option ${(s.durationUnit||'min')==='min'?'selected':''} value="min">min</option>
+              <option ${s.durationUnit==='h'?'selected':''} value="h">h</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="fgroup"><label>FC moy. (bpm)</label>
+          <input type="number" class="inp-full inp-hr" value="${s.hr||''}" placeholder="145" onchange="setSessionField(${i},'hr',this.value)">
+        </div>
+        ${hasElev?`<div class="fgroup"><label>Dénivelé (m)</label>
+          <input type="number" class="inp-full inp-elev" value="${s.elevation||''}" placeholder="250" onchange="setSessionField(${i},'elevation',this.value)">
+        </div>`:'<div class="fgroup"></div>'}
+      </div>
+      ${s.type==='Vélo'?`<div class="row">
+        <div class="fgroup"><label>Puissance moy. (w)</label>
+          <input type="number" class="inp-full inp-watts" value="${s.watts||''}" placeholder="210" onchange="setSessionField(${i},'watts',this.value)">
+        </div>
+        <div class="fgroup"></div>
+      </div>`:''}
+      <div class="fgroup"><label>Intensité</label><div class="pills">${intPills}</div></div>
+    </div>`;
+  }
+
+  if (isStrength) {
+    const exRows = (s.exercises||[]).map((ex,j) => {
+      const t = (ex.weight&&ex.reps&&ex.sets)?(parseFloat(ex.weight)*parseInt(ex.reps)*(parseInt(ex.sets)||1)).toFixed(0):null;
+      return `<div class="ex-row">
+        <div class="ex-header">
+          <input class="ex-name" placeholder="Mouvement (ex: Hip thrust…)" value="${ex.name||''}" onchange="setExField(${i},${j},'name',this.value)">
+          <button class="remove-btn" onclick="removeEx(${i},${j})">✕</button>
+        </div>
+        <div class="ex-body">
+          <div class="ex-fg"><span class="ex-lbl">Séries</span>
+            <div class="stepper">
+              <button class="step-btn" onclick="stepEx(${i},${j},'sets',-1)">−</button>
+              <span class="step-val">${ex.sets||3}</span>
+              <button class="step-btn" onclick="stepEx(${i},${j},'sets',1)">+</button>
+            </div>
+          </div>
+          <div class="ex-fg"><span class="ex-lbl">Poids kg</span>
+            <input type="number" class="ex-inp" value="${ex.weight||''}" placeholder="—" onchange="setExField(${i},${j},'weight',this.value)">
+          </div>
+          <div class="ex-fg"><span class="ex-lbl">Rép.</span>
+            <input type="number" class="ex-inp" value="${ex.reps||''}" placeholder="—" onchange="setExField(${i},${j},'reps',this.value)">
+          </div>
+          ${t?`<div class="tonnage"><span class="tonnage-val">${t}</span><span class="tonnage-lbl">kg tonnage</span></div>`:''}
+        </div>
+      </div>`;
+    }).join('');
+    fields = `<div class="fields">
+      <div class="fgroup"><label>Durée</label>
+        <div class="vol-row">
+          <input type="number" class="inp-sm" value="${s.duration||''}" placeholder="0" onchange="setSessionField(${i},'duration',this.value)">
+          <select class="inp-sel" onchange="setSessionField(${i},'durationUnit',this.value)">
+            <option ${(s.durationUnit||'min')==='min'?'selected':''} value="min">min</option>
+            <option ${s.durationUnit==='h'?'selected':''} value="h">h</option>
+          </select>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Exercices</div>
+      ${exRows}
+      <button class="add-btn" onclick="addEx(${i})">+ Ajouter un exercice</button>
+    </div>`;
+  }
+
+  return `<div class="session-card">
+    <div class="session-header">
+      <div class="pills">${typePills}</div>
+      <button class="remove-btn" onclick="removeSession(${i})">✕</button>
+    </div>
+    ${fields}
+  </div>`;
+}
+
+// ---- RENDER HISTORY ----
+function renderHistory() {
+  const dates = Object.keys(entries).sort((a,b)=>b.localeCompare(a));
+  if (!dates.length) return `<div class="hist-empty"><div style="font-size:40px;margin-bottom:12px">📋</div><div>Aucune entrée pour l'instant.</div><div style="margin-top:6px;color:#38bdf8;cursor:pointer" onclick="setView('today')">Commencer aujourd'hui →</div></div>`;
+
+  return dates.map(date => {
+    const e = entries[date];
+    const d = new Date(date+'T12:00:00');
+    const sh = e.sleep?.hours??7, sm = e.sleep?.minutes??0;
+    const tags = (e.sessions||[]).map(s=>`<span class="tag">${s.type}${s.volume?` ${s.volume}${s.unit}`:''}${s.duration?` · ${s.duration}${s.durationUnit||'min'}`:''}${s.hr?` · ❤️${s.hr}`:''}${s.watts?` · ⚡${s.watts}w`:''}${s.elevation?` · ▲${s.elevation}m`:''}${s.intensity?` · ${s.intensity}`:''}</span>`).join('');
+    const minis = ['Hanche','Genou','Tibia'].map((z,zi)=>{const v=([e.pain?.hanche??0,e.pain?.genou??0,e.pain?.tibia??0])[zi];return `<div class="pain-mini"><div class="pm-lbl">${z}</div><div class="pm-val ${painClass(v)}">${v}/10</div></div>`;}).join('');
+    return `<div class="hist-card" onclick="currentDate='${date}';setView('today')">
+      <div class="hist-date">${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div>
+      <div class="hist-tags">${tags||'<span class="tag">Repos</span>'}<span class="tag ${e.rehabDone?'r-yes':'r-no'}">${e.rehabDone?'Rehab ✓':'Rehab —'}</span>${e.legsBonus?'<span class="tag" style="background:#1c1400;color:#f59e0b">🦵 Bonus</span>':''}<span class="tag">😴 ${sh}h${sm>0?sm+'m':''}</span></div>
+      <div class="pain-minis">${minis}</div>
+      ${e.notes?`<div style="margin-top:10px;font-size:12px;color:#64748b;font-style:italic">"${e.notes.slice(0,80)}${e.notes.length>80?'…':''}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ---- RENDER STATS ----
+function renderStats() {
+  const dates = Object.keys(entries).sort();
+  if (!dates.length) return `<div class="hist-empty"><div style="font-size:40px;margin-bottom:12px">📊</div><div>Les stats apparaîtront après quelques jours de saisie.</div></div>`;
+
+  const tabs = [['douleur','🦵 Douleur'],['endurance','🏃 Endurance'],['charges','🏋️ Charges'],['rehab','✅ Rehab']];
+  let tabsHTML = `<div class="stabs">${tabs.map(([k,l])=>`<button class="stab ${statsTab===k?'active':''}" onclick="statsTab='${k}';render()">${l}</button>`).join('')}</div>`;
+
+  let body = '';
+
+  if (statsTab === 'douleur') {
+    const n = dates.length;
+    const avgSleep = dates.reduce((s,d)=>{const e=entries[d];return s+(e.sleep?.hours||0)+(e.sleep?.minutes||0)/60;},0)/n;
+    const avgH=Math.floor(avgSleep), avgM=Math.round((avgSleep-avgH)*60);
+    const avgP = (dates.reduce((s,d)=>{const e=entries[d];return s+((e.pain?.hanche??0)+(e.pain?.genou??0)+(e.pain?.tibia??0))/3;},0)/n).toFixed(1);
+    const rehabN = dates.filter(d=>entries[d].rehabDone).length;
+
+    const last10 = [...dates].reverse().slice(0,10).reverse();
+    const painBars = last10.map(date=>{
+      const e=entries[date], d=new Date(date+'T12:00:00');
+      const mp=Math.max(e.pain?.hanche??0,e.pain?.genou??0,e.pain?.tibia??0);
+      const pct=mp*10, color=painColor(mp);
+      return `<div class="chart-row">
+        <span class="chart-date">${d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span>
+        <div class="chart-wrap">
+          <div class="chart-bar" style="width:${Math.max(pct,mp>0?4:0)}%;background:linear-gradient(90deg,${color}88,${color})">
+            ${pct>20?`<span class="chart-lbl">${mp}/10</span>`:''}
+          </div>
+          ${pct<=20&&mp>0?`<span style="position:absolute;left:${Math.max(pct,4)}%;top:50%;transform:translateY(-50%);font-size:11px;color:#64748b;padding-left:6px">${mp}/10</span>`:''}
+        </div>
+      </div>`;
+    }).join('');
+
+    body = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val">${n}</div><div class="stat-lbl">Jours</div></div>
+      <div class="stat-card"><div class="stat-val">${rehabN}</div><div class="stat-lbl">Séances rehab</div></div>
+      <div class="stat-card"><div class="stat-val">${avgH}h${avgM>0?avgM+'m':''}</div><div class="stat-lbl">Sommeil moy.</div></div>
+      <div class="stat-card"><div class="stat-val">${avgP}</div><div class="stat-lbl">Douleur moy.</div></div>
+    </div>
+    <div class="section"><div class="section-title">Évolution douleur</div>${painBars}</div>`;
+  }
+
+  if (statsTab === 'endurance') {
+    const weeks = {};
+    dates.forEach(date => {
+      const wk = getWeekKey(date);
+      if (!weeks[wk]) weeks[wk]={run:0,velo:0,nat:0,h:0};
+      (entries[date].sessions||[]).forEach(s=>{
+        weeks[wk].h += toHours(s.duration, s.durationUnit||'min');
+        if(s.type==='Run') weeks[wk].run+=parseFloat(s.volume)||0;
+        if(s.type==='Vélo') weeks[wk].velo+=parseFloat(s.volume)||0;
+        if(s.type==='Natation') weeks[wk].nat+=(parseFloat(s.volume)||0)/1000;
+      });
+    });
+    const wks = Object.keys(weeks).sort().reverse();
+    if (!wks.length) { body='<div class="empty">Aucune séance cardio enregistrée.</div>'; }
+    else {
+      const mR=Math.max(...wks.map(w=>weeks[w].run),1), mV=Math.max(...wks.map(w=>weeks[w].velo),1), mN=Math.max(...wks.map(w=>weeks[w].nat),1);
+      body = wks.map(wk=>{
+        const w=weeks[wk], tH=Math.floor(w.h), tM=Math.round((w.h-tH)*60);
+        const sports=[['🏃','Run',w.run,mR,'bar-green'],['🚴','Vélo',w.velo,mV,'bar-sky'],['🏊','Nat.',w.nat,mN,'bar-cyan']];
+        return `<div class="week-card">
+          <div class="week-header"><span class="week-lbl">Sem. du ${weekLabel(wk)}</span><span class="week-h">⏱ ${tH}h${tM>0?tM+'m':''}</span></div>
+          ${sports.map(([icon,lbl,val,max,cls])=>{
+            const pct=max>0?(val/max)*100:0;
+            return `<div class="sport-row"><span class="sport-icon">${icon}</span>
+              <div class="sport-wrap">
+                ${val>0?`<div class="sport-bar ${cls}" style="width:${Math.max(pct,3)}%">${pct>20?`<span class="sport-lbl">${val.toFixed(1)} km</span>`:''}</div>`:''}
+                ${val>0&&pct<=20?`<span style="position:absolute;left:${Math.max(pct,3)}%;top:50%;transform:translateY(-50%);font-size:11px;color:#64748b;padding-left:6px">${val.toFixed(1)} km</span>`:''}
+                ${val===0?`<span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;color:#334155">—</span>`:''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+    }
+  }
+
+  if (statsTab === 'charges') {
+    const map = {};
+    dates.forEach(date=>{
+      (entries[date].sessions||[]).forEach(s=>{
+        if(s.type!==exType) return;
+        (s.exercises||[]).forEach(ex=>{
+          if(!ex.name) return;
+          const k=ex.name.trim().toLowerCase();
+          if(!map[k]) map[k]={label:ex.name.trim(),data:[]};
+          const w=parseFloat(ex.weight),r=parseInt(ex.reps),sets=parseInt(ex.sets)||1;
+          map[k].data.push({date,weight:isNaN(w)?null:w,reps:isNaN(r)?null:r,sets,tonnage:(!isNaN(w)&&!isNaN(r))?w*r*sets:null});
+        });
+      });
+    });
+
+    const tabsEx = `<div class="ex-tabs"><button class="ex-tab ${exType==='Muscu'?'active':''}" onclick="exType='Muscu';selectedEx=null;render()">Muscu</button><button class="ex-tab ${exType==='Renfo'?'active':''}" onclick="exType='Renfo';selectedEx=null;render()">Renfo</button></div>`;
+
+    if (!selectedEx) {
+      const items = Object.values(map).map(({label,data})=>{
+        const ww=data.filter(d=>d.weight!==null);
+        const lastW=ww.length?ww[ww.length-1].weight:null;
+        const maxW=ww.length?Math.max(...ww.map(d=>d.weight)):null;
+        const totT=data.reduce((s,d)=>s+(d.tonnage||0),0);
+        return `<div class="ex-list-item" onclick="selectedEx='${label.replace(/'/g,"\\'")}';render()">
+          <div class="ex-list-name">${label}</div>
+          <div class="ex-list-meta">${data.length} séance${data.length>1?'s':''}${lastW?` · Dernier: ${lastW} kg`:''}${maxW?` · Max: ${maxW} kg`:''}${totT?` · Tonnage: ${totT.toFixed(0)} kg`:''}</div>
+        </div>`;
+      }).join('');
+      body = tabsEx + (items||`<div class="empty">Aucun exercice en ${exType}.</div>`);
+    } else {
+      const ex = map[selectedEx.trim().toLowerCase()];
+      if (!ex) { selectedEx=null; render(); return; }
+      const ww=ex.data.filter(d=>d.weight!==null), wt=ex.data.filter(d=>d.tonnage!==null);
+      const maxW=ww.length?Math.max(...ww.map(d=>d.weight)):0;
+      const maxT=wt.length?Math.max(...wt.map(d=>d.tonnage)):0;
+      const lastW=ww.length?ww[ww.length-1].weight:null;
+      const avgT=wt.length?(wt.reduce((s,d)=>s+d.tonnage,0)/wt.length).toFixed(0):null;
+
+      const wBars = ww.map(pt=>{
+        const pct=maxW>0?(pt.weight/maxW)*100:0;
+        const d=new Date(pt.date+'T12:00:00');
+        return `<div class="chart-row">
+          <span class="chart-date">${d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span>
+          <div class="chart-wrap"><div class="chart-bar bar-blue" style="width:${Math.max(pct,4)}%">${pct>25?`<span class="chart-lbl">${pt.weight} kg</span>`:''}</div>
+          ${pct<=25?`<span style="position:absolute;left:${Math.max(pct,4)}%;top:50%;transform:translateY(-50%);font-size:11px;color:#64748b;padding-left:6px">${pt.weight} kg</span>`:''}</div>
+        </div>`;
+      }).join('');
+
+      const tBars = wt.map(pt=>{
+        const pct=maxT>0?(pt.tonnage/maxT)*100:0;
+        const d=new Date(pt.date+'T12:00:00');
+        return `<div class="chart-row">
+          <span class="chart-date">${d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span>
+          <div class="chart-wrap"><div class="chart-bar bar-purple" style="width:${Math.max(pct,4)}%">${pct>25?`<span class="chart-lbl">${pt.tonnage.toFixed(0)} kg</span>`:''}</div>
+          ${pct<=25?`<span style="position:absolute;left:${Math.max(pct,4)}%;top:50%;transform:translateY(-50%);font-size:11px;color:#64748b;padding-left:6px">${pt.tonnage.toFixed(0)} kg</span>`:''}</div>
+        </div>`;
+      }).join('');
+
+      body = `${tabsEx}<div class="section">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <button class="back-btn" onclick="selectedEx=null;render()">← Retour</button>
+          <span style="font-size:16px;font-weight:700;color:#e2e8f0">${ex.label}</span>
+        </div>
+        ${maxW?`<div class="stat-row"><span class="sr-lbl">Poids max</span><span class="sr-val">${maxW} kg</span></div>`:''}
+        ${lastW?`<div class="stat-row"><span class="sr-lbl">Dernier poids</span><span class="sr-val">${lastW} kg</span></div>`:''}
+        ${avgT?`<div class="stat-row"><span class="sr-lbl">Tonnage moy./séance</span><span class="sr-val">${avgT} kg</span></div>`:''}
+        <div class="stat-row" style="margin-bottom:16px"><span class="sr-lbl">Séances</span><span class="sr-val">${ex.data.length}</span></div>
+        ${wBars?`<div class="section-title" style="margin:16px 0 10px">Progression du poids</div>${wBars}`:''}
+        ${tBars?`<div class="section-title" style="margin:16px 0 10px">Tonnage par séance</div>${tBars}`:''}
+      </div>`;
+    }
+  }
+
+  if (statsTab === 'rehab') {
+    const rehabByWeek={}, legsByWeek={};
+    dates.forEach(date=>{
+      const wk=getWeekKey(date);
+      if(!rehabByWeek[wk]){rehabByWeek[wk]=0;legsByWeek[wk]=0;}
+      if(entries[date].rehabDone) rehabByWeek[wk]++;
+      if(entries[date].legsBonus) legsByWeek[wk]++;
+    });
+    const wks=Object.keys(rehabByWeek).sort().reverse().slice(0,8);
+    const TARGET=2;
+    const completedWks=wks.filter(w=>rehabByWeek[w]>=TARGET).length;
+    const totalRehab=dates.filter(d=>entries[d].rehabDone).length;
+    const totalLegs=dates.filter(d=>entries[d].legsBonus).length;
+
+    const weekBars=wks.map(wk=>{
+      const count=rehabByWeek[wk]||0, legs=legsByWeek[wk]||0;
+      const pct=Math.min(count/TARGET,1)*100;
+      const color=count>=TARGET?'#22c55e':count===1?'#f59e0b':'#ef4444';
+      return `<div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:12px;color:#94a3b8">Sem. du ${weekLabel(wk)}</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            ${legs>0?`<span style="font-size:11px;color:#f59e0b;background:#1c1400;border:1px solid #b45309;border-radius:6px;padding:1px 7px">🦵 ×${legs}</span>`:''}
+            <span style="font-size:12px;font-weight:700;color:${color}">${count}/${TARGET} séances</span>
+          </div>
+        </div>
+        <div class="rehab-week-bar"><div class="rehab-week-fill" style="width:${Math.max(pct,count>0?6:0)}%;background:${color}"></div></div>
+      </div>`;
+    }).join('');
+
+    body = `<div class="section">
+      <div class="section-title">Régularité rehab — objectif 2×/semaine</div>
+      ${weekBars}
+      <div class="stat-row"><span class="sr-lbl">Semaines à objectif</span><span class="sr-val" style="color:#22c55e">${completedWks}/${wks.length}</span></div>
+      <div class="stat-row"><span class="sr-lbl">Taux de réussite</span><span class="sr-val">${wks.length>0?Math.round(completedWks/wks.length*100):0}%</span></div>
+      <div class="stat-row"><span class="sr-lbl">Séances rehab totales</span><span class="sr-val">${totalRehab}</span></div>
+      <div class="stat-row"><span class="sr-lbl">Séances jambes bonus</span><span class="sr-val" style="color:#f59e0b">🦵 ${totalLegs}</span></div>
+    </div>`;
+  }
+
+  return tabsHTML + body;
+}
+
+// ---- MAIN RENDER ----
+function render() {
+  const content = document.getElementById('content');
+  if (currentView==='today') content.innerHTML = renderToday();
+  else if (currentView==='history') content.innerHTML = renderHistory();
+  else content.innerHTML = renderStats();
+}
+
+// ---- ACTIONS ----
+function changeDate(delta) {
+  const d=new Date(currentDate+'T12:00:00'); d.setDate(d.getDate()+delta);
+  currentDate=d.toISOString().split('T')[0]; render();
+}
+function toggleField(field) {
+  const e=getEntry(currentDate); e[field]=!e[field]; save(); render();
+}
+function setPain(zone, val) {
+  const e=getEntry(currentDate); e.pain[zone]=val; save();
+}
+function setSleep(field, val) {
+  const e=getEntry(currentDate); e.sleep[field]=val; save();
+}
+function setNotes(val) {
+  const e=getEntry(currentDate); e.notes=val; save();
+}
+function addSession() {
+  const e=getEntry(currentDate);
+  e.sessions.push({type:'Run',volume:'',unit:'km',duration:'',durationUnit:'min',hr:'',elevation:'',watts:'',intensity:'EF'});
+  save(); render();
+}
+function removeSession(i) {
+  const e=getEntry(currentDate); e.sessions.splice(i,1); save(); render();
+}
+function setSessionType(i, type) {
+  const e=getEntry(currentDate); e.sessions[i].type=type; save(); render();
+}
+function setSessionField(i, field, val) {
+  const e=getEntry(currentDate); e.sessions[i][field]=val; save();
+}
+function addEx(si) {
+  const e=getEntry(currentDate);
+  if(!e.sessions[si].exercises) e.sessions[si].exercises=[];
+  e.sessions[si].exercises.push({name:'',sets:3,weight:'',reps:''});
+  save(); render();
+}
+function removeEx(si,ei) {
+  const e=getEntry(currentDate); e.sessions[si].exercises.splice(ei,1); save(); render();
+}
+function setExField(si,ei,field,val) {
+  const e=getEntry(currentDate); e.sessions[si].exercises[ei][field]=val; save();
+  // Update tonnage display without full re-render
+  const ex=e.sessions[si].exercises[ei];
+  const t=(ex.weight&&ex.reps&&ex.sets)?(parseFloat(ex.weight)*parseInt(ex.reps)*(parseInt(ex.sets)||1)).toFixed(0):null;
+}
+function stepEx(si,ei,field,delta) {
+  const e=getEntry(currentDate);
+  const ex=e.sessions[si].exercises[ei];
+  ex[field]=(parseInt(ex[field])||3)+delta;
+  if(ex[field]<1) ex[field]=1;
+  save(); render();
+}
+function handleSave() {
+  const ok=save();
+  const btn=document.getElementById('saveBtn');
+  if(ok) {
+    btn.textContent='✓ Enregistré !';
+    btn.classList.add('ok');
+    setTimeout(()=>{ btn.textContent='💾 Enregistrer la journée'; btn.classList.remove('ok'); },2500);
+  } else {
+    alert('Erreur de sauvegarde.');
+  }
+}
+
+// ---- INIT ----
+document.getElementById('todayBadge').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+load();
+render();
+
+// Sauvegarde avant de quitter la page
+window.addEventListener('pagehide', save);
+window.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') save(); });
+</script>
+</body>
+</html>
